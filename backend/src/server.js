@@ -29,6 +29,10 @@ const { publicUser } = require('./lib/publicUser');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const app = express();
+// Behind the Cloudflare tunnel / a reverse proxy, req.ip would otherwise be the
+// proxy's address, putting every visitor in one rate-limit bucket. Trust exactly
+// one hop (cloudflared) so req.ip is the real client from X-Forwarded-For.
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 // Middleware
